@@ -67,6 +67,7 @@ function cTex(w, h, draw, repeat) {
 /* ───────────── الحالة ───────────── */
 let renderer, scene, camera, raycaster;
 let frames = [];
+let strips = [];
 let started = false, done = false;
 let zPos = Z_START, zWant = Z_START;
 let camX = 0, camY = EYE;
@@ -218,6 +219,7 @@ function build() {
     s.rotation.x = Math.PI / 2;
     s.position.set(0, WALL_H - 0.03, z);
     scene.add(s);
+    strips.push(s);
     const gl = new THREE.Sprite(stripGlowMat);
     gl.scale.set(3.4, 3.4, 1);
     gl.position.set(0, WALL_H - 0.35, z);
@@ -355,6 +357,11 @@ function update(dt) {
   look.copy(lookTarget);
   camera.lookAt(look);
 
+  /* إخفاء الشرائط القريبة جدًا حتى لا تقطع الكادر */
+  for (let i = 0; i < strips.length; i++) {
+    strips[i].visible = strips[i].position.z < camPos.z - 3.2;
+  }
+
   /* تحميل/تفريغ الصور حسب القرب */
   for (let i = 0; i < N; i++) {
     const d = Math.abs(frames[i].z - zPos);
@@ -402,9 +409,9 @@ function updateLabel(i, near) {
   const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
   const sx = (v.x * 0.5 + 0.5) * w;
   const sy = (-v.y * 0.5 + 0.5) * h;
-  let vis = v.z < 1 && d < 7.5 ? clamp(1 - (d - 3.4) / 4, 0, 1) : 0;
-  if (sx < 46 || sx > w - 46) vis = 0;
-  lab.style.transform = 'translate(-50%,0) translate(' + sx.toFixed(1) + 'px,' + clamp(sy, 90, h - 40).toFixed(1) + 'px)';
+  let vis = v.z < 1 && d < 6.6 ? clamp(1 - (d - 3.2) / 3.4, 0, 1) : 0;
+  const cx = clamp(sx, 78, w - 78);
+  lab.style.transform = 'translate(-50%,0) translate(' + cx.toFixed(1) + 'px,' + clamp(sy, 96, h - 64).toFixed(1) + 'px)';
   lab.style.opacity = vis.toFixed(2);
 }
 
