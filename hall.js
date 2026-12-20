@@ -135,7 +135,7 @@ function build() {
   scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x07060a, 0.0205);
 
-  camera = new THREE.PerspectiveCamera(70, 1, 0.1, 220);
+  camera = new THREE.PerspectiveCamera(76, 1, 0.1, 220);
   camera.position.copy(camPos);
   raycaster = new THREE.Raycaster();
 
@@ -335,12 +335,12 @@ function update(dt) {
     tz = ff.z;
     lx = ff.side * X_WALL; ly = ff.y; lz = ff.z;
   } else {
-    tx = f.side * 0.52 * near;
+    tx = f.side * 0.62 * near;
     ty = EYE + Math.sin(now * 0.0007) * 0.012;
     tz = zPos;
-    lx = f.side * X_WALL * 0.44 * near;
+    lx = f.side * X_WALL * 0.72 * near;
     ly = EYE - 0.10 - near * 0.06;
-    lz = zPos - 5.4 + near * 0.9;
+    lz = zPos - 4.2 + near * 0.6;
   }
 
   camPos.x = damp(camPos.x, tx, focusing ? 3.4 : 2.2, dt);
