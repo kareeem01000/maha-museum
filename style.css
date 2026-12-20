@@ -434,6 +434,9 @@ html,body{height:100%;overflow:hidden}
 .labels{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .lab{position:absolute;left:0;top:0;width:max-content;max-width:58vw;text-align:center;opacity:0;
   transition:opacity .5s ease;will-change:transform,opacity;transform:translate(-50%,0)}
+.lab::before{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:calc(100% + 64px);height:calc(100% + 40px);z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(9,6,3,.88) 0%,rgba(9,6,3,.72) 36%,rgba(9,6,3,.38) 60%,rgba(9,6,3,.10) 76%,rgba(9,6,3,0) 88%)}
 .lab b{display:block;font-family:'Amiri',serif;font-weight:700;font-size:18px;line-height:1.35;
   color:var(--gold-2);text-shadow:0 2px 14px rgba(0,0,0,.95),0 0 26px rgba(0,0,0,.8)}
 .lab span{display:block;margin-top:3px;font-size:12px;line-height:1.5;color:var(--gold);

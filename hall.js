@@ -441,6 +441,13 @@ function update(dt) {
   look.copy(lookTarget);
   camera.lookAt(look);
 
+  /* لوحة قريبة طالعة شريحة على طرف الشاشة: تتشال */
+  for (let i = 0; i < N - 1; i++) {
+    const fr = frames[i];
+    const r = frameRect(i);
+    fr.g.visible = !(r.front && r.visFrac < 0.34 && r.dist < 9);
+  }
+
   /* إخفاء الشرائط القريبة جدًا حتى لا تقطع الكادر */
   for (let i = 0; i < strips.length; i++) {
     const st = strips[i];
@@ -477,6 +484,33 @@ function update(dt) {
 }
 
 const labEl = () => document.getElementById('lab');
+
+/* مستطيل اللوحة على الشاشة */
+const _rv = new THREE.Vector3();
+function frameRect(i) {
+  const f = frames[i];
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+  let lo = 1e9, hi = -1e9, top = 1e9, bot = -1e9, front = true;
+  for (let k = 0; k < 4; k++) {
+    const sx = (k === 0 || k === 3) ? -1 : 1;
+    const sy = (k < 2) ? -1 : 1;
+    _rv.set(f.x + f.tx * sx * f.w / 2, f.y + sy * f.h / 2, f.z + f.tz * sx * f.w / 2);
+    if (_rv.clone().applyMatrix4(camera.matrixWorldInverse).z > -0.2) { front = false; break; }
+    const p = _rv.project(camera);
+    const px = (p.x * 0.5 + 0.5) * w, py = (-p.y * 0.5 + 0.5) * h;
+    if (px < lo) lo = px;
+    if (px > hi) hi = px;
+    if (py < top) top = py;
+    if (py > bot) bot = py;
+  }
+  if (!front) return { front: false, lo: 0, hi: 0, top: 0, bot: 0, visFrac: 0, dist: 0 };
+  const full = hi - lo;
+  const visW = Math.max(0, Math.min(hi, w) - Math.max(lo, 0));
+  return { front: true, lo: lo, hi: hi, top: top, bot: bot,
+    visFrac: full > 1 ? visW / full : 0,
+    dist: Math.hypot(f.x - camPos.x, f.z - camPos.z) };
+}
+
 let labIdx = -1, labHalf = 90;
 
 function labPoint(i) {
@@ -527,7 +561,40 @@ function updateLabel(focus) {
     labHalf = Math.max(60, Math.min(lab.offsetWidth || 180, 0.58 * renderer.domElement.clientWidth) / 2 + 6);
   }
   const ww = renderer.domElement.clientWidth;
-  const cx = clamp(pt.sx, labHalf + 16, ww - labHalf - 16);
+  const hh = renderer.domElement.clientHeight;
+  const lw = lab.offsetWidth || 150, lh = lab.offsetHeight || 38;
+  const half = Math.min(lw, 0.58 * ww) / 2;
+  const minX = half + 16, maxX = ww - half - 16;
+  const base = clamp(pt.sx, minX, maxX);
+
+  /* مش على وش أي صورة تانية: نجيب مستطيلات اللوحات الظاهرة */
+  const rects = [];
+  for (let i = 0; i < N; i++) {
+    if (i === idx) continue;
+    const fr = frames[i];
+    if (!fr.g.visible) continue;
+    const r = frameRect(i);
+    if (!r.front) continue;
+    if (r.bot < 0 || r.top > hh) continue;
+    rects.push(r);
+  }
+  const blocked = function (x) {
+    const l = x - half - 5, rr = x + half + 5, t = pt.sy - 5, b = pt.sy + lh + 5;
+    for (let k = 0; k < rects.length; k++) {
+      const r = rects[k];
+      if (rr > r.lo && l < r.hi && b > r.top && t < r.bot) return true;
+    }
+    return false;
+  };
+  let cx = -1;
+  if (!blocked(base)) cx = base;
+  else {
+    for (let sh = 14; sh <= 46; sh += 16) {
+      if (base - sh >= minX && !blocked(base - sh)) { cx = base - sh; break; }
+      if (base + sh <= maxX && !blocked(base + sh)) { cx = base + sh; break; }
+    }
+  }
+  if (cx < 0) { lab.style.opacity = '0'; return; }
   lab.style.transform = 'translate(-50%,0) translate(' + cx.toFixed(1) + 'px,' + pt.sy.toFixed(1) + 'px)';
   lab.style.opacity = clamp((9.6 - pt.d) / 2.4, 0, 1).toFixed(2);
 }
