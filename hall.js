@@ -277,14 +277,14 @@ function build() {
   keyLight.position.set(0, WALL_H - 0.25, 2);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
-  keyLight.shadow.camera.near = 0.6;
+  keyLight.shadow.camera.near = 0.4;
   keyLight.shadow.camera.far = 30;
   keyLight.shadow.bias = -0.0012;
   keyLight.shadow.normalBias = 0.03;
   scene.add(keyLight);
   scene.add(keyLight.target);
 
-  const endGlow = new THREE.PointLight(0xffd9a0, 30, 18, 1.5);
+  const endGlow = new THREE.PointLight(0xffd9a0, 11, 16, 1.6);
   endGlow.position.set(0, 2.35, Z_END_WALL + 1.1);
   scene.add(endGlow);
 
@@ -356,7 +356,7 @@ function build() {
   });
   const matMat = new THREE.MeshStandardMaterial({ name: 'mat',
     color: 0xefe4cd, roughness: 0.95, metalness: 0,
-    normalMap: tx('wall_nrm.jpg', false, 3, 3), normalScale: new THREE.Vector2(0.25, 0.25),
+    normalMap: tx('wall_nrm.jpg', false, 3, 3), normalScale: new THREE.Vector2(0.12, 0.12),
     envMapIntensity: 0.25
   });
   const woodMat = new THREE.MeshStandardMaterial({ name: 'wood',
@@ -436,7 +436,7 @@ function build() {
     const bw = Math.min(0.075, Math.max(0.05, w * 0.045));
     const mould = new THREE.Mesh(mouldGeo(w + 0.12, h + 0.12, bw, 0.052), woodMat);
     mould.position.z = 0.006;
-    mould.castShadow = true;
+    mould.castShadow = false;
     mould.receiveShadow = true;
     g.add(mould);
 
