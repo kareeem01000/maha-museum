@@ -45,10 +45,14 @@ const WALL_H = 3.8;
 const SPACING = 3.2;         // المسافة بين لوحة والتالية على نفس الحيطة (ضعف المسافة الفعلية)
 const EYE = 1.62;
 const Z_START = 5.2;
-const N_PER_WALL = Math.ceil(N / 2);
-const Z_LAST = -((N_PER_WALL - 1) * SPACING + SPACING * 0.5);
-const Z_END = Z_LAST - 5.0;
-const Z_FAR = Z_LAST - 12.0;
+const N_SIDE = N - 1;                                   // آخر صورة معلقة على حيطة النهاية
+const K_MAX = Math.floor((N_SIDE - 1) / 2);
+const Z_LAST_SIDE = -(K_MAX * SPACING);
+const END_FOCUS_D = 2.15;                               // مسافة الوقوف قدام آخر صورة
+const Z_END_WALL = Z_LAST_SIDE - 7.4;
+const Z_FAR = Z_END_WALL - 0.4;
+const Z_STOP = Z_END_WALL + END_FOCUS_D;
+const Z_END = Z_STOP;
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const damp = (cur, tgt, k, dt) => cur + (tgt - cur) * (1 - Math.exp(-k * dt));
@@ -75,6 +79,7 @@ const camPos = new THREE.Vector3(0, EYE, Z_START);
 const look = new THREE.Vector3(0, EYE - 0.06, Z_START - 6);
 const lookTarget = new THREE.Vector3(0, EYE - 0.06, Z_START - 6);
 let focusIdx = -1, focusAmt = 0;
+let ending = false, endSettled = false, endT = 0;
 let lastInput = 0, now = 0, prev = 0;
 let dragging = false, dragMoved = 0, dragY = 0, lastPointer = 0;
 let curIdx = 0;
@@ -131,27 +136,31 @@ function build() {
   const canvas = document.getElementById('hall');
   renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0x07060a, 1);
+  renderer.setClearColor(0x0b0908, 1);
 
   scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x07060a, 0.0205);
+  scene.fog = new THREE.FogExp2(0x140f0b, 0.0135);
 
   camera = new THREE.PerspectiveCamera(76, 1, 0.1, 220);
   camera.position.copy(camPos);
   raycaster = new THREE.Raycaster();
 
-  /* الأرضية */
-  const floorTex = cTex(128, 128, (g, w, h) => {
-    g.fillStyle = '#151011'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 900; i++) {
-      g.fillStyle = 'rgba(255,214,160,' + (Math.random() * 0.05) + ')';
-      g.fillRect(Math.random() * w, Math.random() * h, 1, 1);
+  /* الأرضية: خشب داكن بلمعة خفيفة */
+  const floorTex = cTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#3b2b1e'; g.fillRect(0, 0, w, h);
+    const rows = 8;
+    for (let p = 0; p < rows; p++) {
+      const y = p * (h / rows);
+      g.fillStyle = 'rgba(255,214,164,' + (0.015 + Math.random() * 0.03) + ')';
+      g.fillRect(0, y, w, h / rows - 1);
+      for (let i = 0; i < 70; i++) {
+        g.fillStyle = 'rgba(0,0,0,' + (Math.random() * 0.10) + ')';
+        g.fillRect(Math.random() * w, y + Math.random() * (h / rows), 1 + Math.random() * 30, 1);
+      }
+      g.fillStyle = 'rgba(0,0,0,0.42)';
+      g.fillRect(0, y + h / rows - 1, w, 1);
     }
-    for (let i = 0; i < 40; i++) {
-      g.fillStyle = 'rgba(0,0,0,' + (Math.random() * 0.25) + ')';
-      g.fillRect(Math.random() * w, Math.random() * h, 2, 1);
-    }
-  }, [3, 40]);
+  }, [2, 24]);
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(HALL_W, Z_START - Z_FAR),
     new THREE.MeshBasicMaterial({ map: floorTex })
@@ -160,73 +169,104 @@ function build() {
   floor.position.set(0, 0, (Z_START + Z_FAR) / 2);
   scene.add(floor);
 
-  /* السقف */
+  /* السقف: جبس دافي */
+  const ceilTex = cTex(64, 64, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, w, 0);
+    gr.addColorStop(0, '#8b7c66'); gr.addColorStop(0.5, '#a8977c'); gr.addColorStop(1, '#8b7c66');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  }, [1, 14]);
   const ceil = new THREE.Mesh(
     new THREE.PlaneGeometry(HALL_W, Z_START - Z_FAR),
-    new THREE.MeshBasicMaterial({ color: 0x0a080c })
+    new THREE.MeshBasicMaterial({ map: ceilTex })
   );
   ceil.rotation.x = Math.PI / 2;
   ceil.position.set(0, WALL_H, (Z_START + Z_FAR) / 2);
   scene.add(ceil);
 
-  /* الحيطان */
-  const wallTex = cTex(64, 256, (g, w, h) => {
+  /* الحيطان: جبس كريمي دافي */
+  const wallTex = cTex(128, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, '#1b1416'); gr.addColorStop(0.42, '#2a1e1c'); gr.addColorStop(1, '#0c090b');
+    gr.addColorStop(0, '#b2a084');
+    gr.addColorStop(0.42, '#dac8a7');
+    gr.addColorStop(0.72, '#cbb896');
+    gr.addColorStop(1, '#9e8a6d');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
-  }, [1, 1]);
+    for (let i = 0; i < 800; i++) {
+      g.fillStyle = 'rgba(255,252,240,' + (Math.random() * 0.05) + ')';
+      g.fillRect(Math.random() * w, Math.random() * h, 1, 1);
+    }
+    for (let i = 0; i < 500; i++) {
+      g.fillStyle = 'rgba(70,50,32,' + (Math.random() * 0.05) + ')';
+      g.fillRect(Math.random() * w, Math.random() * h, 1, 1);
+    }
+    g.fillStyle = 'rgba(96,74,50,0.22)';
+    g.fillRect(w - 3, 0, 3, h);
+    g.fillStyle = 'rgba(255,240,214,0.16)';
+    g.fillRect(0, 0, 2, h);
+  }, [10, 1]);
   const wallMat = new THREE.MeshBasicMaterial({ map: wallTex });
-  [-1, 1].forEach((s) => {
+  [-1, 1].forEach((s2) => {
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(Z_START - Z_FAR, WALL_H), wallMat);
-    wall.rotation.y = s > 0 ? -Math.PI / 2 : Math.PI / 2;
-    wall.position.set(s * X_WALL, WALL_H / 2, (Z_START + Z_FAR) / 2);
+    wall.rotation.y = s2 > 0 ? -Math.PI / 2 : Math.PI / 2;
+    wall.position.set(s2 * X_WALL, WALL_H / 2, (Z_START + Z_FAR) / 2);
     scene.add(wall);
   });
 
-  /* آخر القاعة */
-  const endTex = cTex(64, 128, (g, w, h) => {
-    const gr = g.createRadialGradient(w / 2, h * 0.58, 2, w / 2, h * 0.58, w * 0.9);
-    gr.addColorStop(0, '#4a3222'); gr.addColorStop(0.45, '#1a1113'); gr.addColorStop(1, '#08060a');
+  /* حيطة النهاية: وجهة النظر */
+  const endTex = cTex(256, 256, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, '#b2a084'); gr.addColorStop(0.5, '#ddcbab'); gr.addColorStop(1, '#9c886b');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const rg = g.createRadialGradient(w / 2, h * 0.44, 4, w / 2, h * 0.44, w * 0.78);
+    rg.addColorStop(0, 'rgba(255,222,172,0.60)');
+    rg.addColorStop(0.45, 'rgba(226,178,118,0.22)');
+    rg.addColorStop(1, 'rgba(120,90,60,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(96,74,50,0.20)';
+    g.fillRect(0, h - 6, w, 6);
   });
   const end = new THREE.Mesh(new THREE.PlaneGeometry(HALL_W, WALL_H), new THREE.MeshBasicMaterial({ map: endTex }));
-  end.position.set(0, WALL_H / 2, Z_FAR);
+  end.position.set(0, WALL_H / 2, Z_END_WALL);
   scene.add(end);
 
-  /* شرائط نور في السقف */
-  const stripMat = new THREE.MeshBasicMaterial({ color: 0xffe0b0 });
-  const stripGeo = new THREE.PlaneGeometry(0.10, 1.9);
+  /* إضاءة السقف: وحدات غائرة بعلبة ونيون */
+  const housingMat = new THREE.MeshBasicMaterial({ color: 0x2b221a });
+  const stripMat = new THREE.MeshBasicMaterial({ color: 0xfff0d2 });
   const glowTex = cTex(64, 64, (g, w, h) => {
     const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-    gr.addColorStop(0, 'rgba(255,214,150,0.95)');
-    gr.addColorStop(0.35, 'rgba(255,190,120,0.35)');
+    gr.addColorStop(0, 'rgba(255,222,168,0.85)');
+    gr.addColorStop(0.4, 'rgba(255,196,130,0.26)');
     gr.addColorStop(1, 'rgba(255,170,90,0)');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
   });
-  const glowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55 });
-  const stripGlowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.32 });
+  const glowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.5 });
+  const stripGlowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.28 });
 
   const poolTex = cTex(128, 128, (g, w, h) => {
     const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
-    gr.addColorStop(0, 'rgba(255,206,150,0.55)');
-    gr.addColorStop(0.5, 'rgba(220,150,90,0.14)');
+    gr.addColorStop(0, 'rgba(255,214,164,0.50)');
+    gr.addColorStop(0.5, 'rgba(226,166,110,0.13)');
     gr.addColorStop(1, 'rgba(160,90,50,0)');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
   });
 
-  for (let z = Z_START - 3; z > Z_FAR + 2; z -= 5.2) {
-    const s = new THREE.Mesh(stripGeo, stripMat);
-    s.rotation.x = Math.PI / 2;
-    s.position.set(0, WALL_H - 0.03, z);
-    scene.add(s);
-    strips.push(s);
+  for (let z = Z_START - 2.2; z > Z_END_WALL + 2.0; z -= 4.8) {
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 2.06), housingMat);
+    housing.position.set(0, WALL_H - 0.045, z);
+    scene.add(housing);
+    const tube = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 1.90), stripMat);
+    tube.rotation.x = Math.PI / 2;
+    tube.position.set(0, WALL_H - 0.095, z);
+    scene.add(tube);
     const gl = new THREE.Sprite(stripGlowMat);
-    gl.scale.set(3.4, 3.4, 1);
-    gl.position.set(0, WALL_H - 0.35, z);
+    gl.scale.set(2.1, 1.5, 1);
+    gl.position.set(0, WALL_H - 0.24, z);
     scene.add(gl);
+    housing.userData.glow = gl; housing.userData.tube = tube;
+    strips.push(housing);
     const pool = new THREE.Mesh(
-      new THREE.PlaneGeometry(HALL_W * 0.9, 3.4),
-      new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.30 })
+      new THREE.PlaneGeometry(HALL_W * 0.95, 3.2),
+      new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.26 })
     );
     pool.rotation.x = -Math.PI / 2;
     pool.position.set(0, 0.012, z);
@@ -236,24 +276,34 @@ function build() {
   /* اللوحات */
   const matGeo = new THREE.PlaneGeometry(1, 1);
   const goldMat = new THREE.MeshBasicMaterial({ color: 0xb08a44 });
-  const matMat = new THREE.MeshBasicMaterial({ color: 0xe9dfc9 });
+  const matMat = new THREE.MeshBasicMaterial({ color: 0xf1e7d4 });
 
   for (let i = 0; i < N; i++) {
     const d = D[i];
-    const side = i % 2 === 0 ? -1 : 1;
-    const k = Math.floor(i / 2);
-    const z = -(k * SPACING + (i % 2 === 1 ? SPACING * 0.5 : 0));
+    const isEnd = i === N - 1;
+    const side = isEnd ? 0 : (i % 2 === 0 ? -1 : 1);
+    const k = i >> 1;
+    const z = isEnd ? Z_END_WALL + 0.07 : -(k * SPACING + (side > 0 ? SPACING * 0.5 : 0));
+    const x = isEnd ? 0 : side * (X_WALL - 0.05);
+    const nx = isEnd ? 0 : -side;
+    const nz = isEnd ? 1 : 0;
     const ar = d.verse ? 0.78 : d.w / d.h;
 
-    let h = 1.62, w = h * ar;
-    if (ar >= 1) { w = 2.02; h = w / ar; }
-    if (ar < 0.55) { h = 1.95; w = h * ar; }
-    if (ar > 1.9) { w = 1.92; h = w / ar; }
+    let h, w;
+    if (isEnd) {
+      w = 1.34; h = w / ar;
+      if (h > 1.92) { h = 1.92; w = h * ar; }
+    } else {
+      h = 1.62; w = h * ar;
+      if (ar >= 1) { w = 2.02; h = w / ar; }
+      if (ar < 0.55) { h = 1.95; w = h * ar; }
+      if (ar > 1.9) { w = 1.92; h = w / ar; }
+    }
 
-    const y = 1.70 + ((i % 3) - 1) * 0.05;
+    const y = isEnd ? 1.66 : 1.70 + ((i % 3) - 1) * 0.05;
     const g = new THREE.Group();
-    g.position.set(side * (X_WALL - 0.05), y, z);
-    g.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+    g.position.set(x, y, z);
+    g.rotation.y = isEnd ? 0 : (side > 0 ? -Math.PI / 2 : Math.PI / 2);
 
     const gold = new THREE.Mesh(matGeo, goldMat);
     gold.scale.set(w + 0.11, h + 0.11, 1);
@@ -269,7 +319,7 @@ function build() {
       const t = verseTex(d.verse);
       photo = new THREE.Mesh(matGeo, new THREE.MeshBasicMaterial({ map: t }));
     } else {
-      photo = new THREE.Mesh(matGeo, new THREE.MeshBasicMaterial({ color: 0x14100f }));
+      photo = new THREE.Mesh(matGeo, new THREE.MeshBasicMaterial({ color: 0x2a2018 }));
     }
     photo.scale.set(w, h, 1);
     photo.position.z = 0.008;
@@ -280,11 +330,11 @@ function build() {
     const halo = new THREE.Sprite(glowMat.clone());
     halo.scale.set(Math.max(2.9, w * 2.6), Math.max(2.6, h * 2.1), 1);
     halo.position.z = -0.038;
-    halo.material.opacity = 0.5;
+    halo.material.opacity = 0.42;
     g.add(halo);
 
     scene.add(g);
-    frames.push({ g, photo, z, side, w, h, y, halo });
+    frames.push({ g, photo, z, x, side, nx, nz, focusD: isEnd ? END_FOCUS_D : 1.62, w, h, y, halo });
   }
 }
 
@@ -321,6 +371,15 @@ function update(dt) {
   zWant = clamp(zWant, Z_END, Z_START);
   zPos = damp(zPos, zWant, 7, dt);
 
+  /* الوصول لآخر صورة: وقوف قدامها ثم السؤال */
+  if (!ending && !done && zPos <= Z_STOP + 0.03) { ending = true; focusIdx = N - 1; }
+  if (ending && !done) {
+    const ef = frames[N - 1];
+    const dEnd = Math.hypot(camPos.x - ef.x, camPos.z - (ef.z + ef.nz * ef.focusD));
+    if (!endSettled && dEnd < 0.14) { endSettled = true; endT = now; }
+    if (endSettled && now - endT > 2400) finish();
+  }
+
   curIdx = nearest();
   const f = frames[curIdx];
   const near = clamp(1 - Math.abs(f.z - zPos) / 2.4, 0, 1);
@@ -332,11 +391,10 @@ function update(dt) {
   let tx, ty, tz, lx, ly, lz;
   if (focusing) {
     const ff = frames[focusIdx];
-    const nx = ff.side;               // اتجاه الدخول للقاعة
-    tx = ff.side * X_WALL - nx * 1.62;
+    tx = ff.x + ff.nx * ff.focusD;
     ty = ff.y + 0.02;
-    tz = ff.z;
-    lx = ff.side * X_WALL; ly = ff.y; lz = ff.z;
+    tz = ff.z + ff.nz * ff.focusD;
+    lx = ff.x; ly = ff.y; lz = ff.z;
   } else {
     tx = f.side * 0.62 * near;
     ty = EYE + Math.sin(now * 0.0007) * 0.012;
@@ -360,7 +418,12 @@ function update(dt) {
 
   /* إخفاء الشرائط القريبة جدًا حتى لا تقطع الكادر */
   for (let i = 0; i < strips.length; i++) {
-    strips[i].visible = strips[i].position.z < camPos.z - 3.2;
+    const st = strips[i];
+    const dz = camPos.z - st.position.z;
+    const vis = dz > 6.2 && dz < 46;
+    st.visible = vis;
+    if (st.userData.tube) st.userData.tube.visible = vis;
+    if (st.userData.glow) st.userData.glow.visible = vis;
   }
 
   /* تحميل/تفريغ الصور حسب القرب */
@@ -393,7 +456,7 @@ let labIdx = -1;
 
 function labPoint(i) {
   const f = frames[i];
-  const wp = new THREE.Vector3(f.side * (X_WALL - 0.02), f.y - f.h / 2 - 0.18, f.z);
+  const wp = new THREE.Vector3(f.x + f.nx * 0.02, f.y - f.h / 2 - 0.09, f.z + f.nz * 0.02);
   const vz = wp.clone().applyMatrix4(camera.matrixWorldInverse).z;
   if (vz > -0.8) return null;
   const v = wp.project(camera);
@@ -450,7 +513,7 @@ function onDown(e) {
   dragging = true; dragMoved = 0;
   dragY = e.clientY; lastPointer = performance.now();
   lastInput = now;
-  if (focusIdx >= 0) { focusIdx = -1; }
+  if (focusIdx >= 0 && !ending) { focusIdx = -1; }
 }
 function onMove(e) {
   if (!dragging) return;
@@ -475,12 +538,12 @@ function pickFrame(x, y) {
   for (let i = 0; i < N; i++) {
     const f = frames[i];
     if (Math.abs(f.z - camPos.z) > 9) continue;
-    const wp = new THREE.Vector3(f.side * X_WALL, f.y, f.z);
+    const wp = new THREE.Vector3(f.x, f.y, f.z);
     if (wp.clone().sub(camPos).dot(fwd) < 0.6) continue;
     const v = wp.clone().project(camera);
     const sx = (v.x * 0.5 + 0.5) * w;
     const sy = (-v.y * 0.5 + 0.5) * h;
-    const v2 = new THREE.Vector3(f.side * X_WALL, f.y + f.h / 2, f.z).project(camera);
+    const v2 = new THREE.Vector3(f.x, f.y + f.h / 2, f.z).project(camera);
     const sy2 = (-v2.y * 0.5 + 0.5) * h;
     const halfH = Math.max(26, Math.abs(sy2 - sy));
     const dx = (x - sx) / (halfH * 0.95);
@@ -493,6 +556,7 @@ function pickFrame(x, y) {
 
 function tap(e) {
   window.__dbg.taps++;
+  if (ending) return;
   const i = pickFrame(e.clientX, e.clientY);
   window.__dbg.hits += i >= 0 ? 1 : 0;
   if (i >= 0) { focusIdx = i; window.__dbg.focus = i; }
@@ -550,7 +614,7 @@ function init() {
   requestAnimationFrame(loop);
 }
 
-window.Hall = { start: start, goto: function (z) { zWant = zPos = z; }, pos: function () { return zPos; }, testPick: function (x, y) { const i = pickFrame(x, y); const f = frames[20]; const v = new THREE.Vector3(f.side * X_WALL, f.y, f.z).project(camera); return { i: i, ndc: [v.x.toFixed(3), v.y.toFixed(3), v.z.toFixed(3)], cam: [camera.position.x.toFixed(2), camera.position.y.toFixed(2), camera.position.z.toFixed(2)], zPos: zPos.toFixed(2), fz: f.z }; }, screenOf: function (i) { const f = frames[i]; const v = new THREE.Vector3(f.side * X_WALL, f.y, f.z); v.project(camera); const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight; return [Math.round((v.x * 0.5 + 0.5) * w), Math.round((-v.y * 0.5 + 0.5) * h)]; } };
+window.Hall = { start: start, goto: function (z) { zWant = zPos = z; }, pos: function () { return zPos; }, testPick: function (x, y) { const i = pickFrame(x, y); const f = frames[20]; const v = new THREE.Vector3(f.x, f.y, f.z).project(camera); return { i: i, ndc: [v.x.toFixed(3), v.y.toFixed(3), v.z.toFixed(3)], cam: [camera.position.x.toFixed(2), camera.position.y.toFixed(2), camera.position.z.toFixed(2)], zPos: zPos.toFixed(2), fz: f.z }; }, screenOf: function (i) { const f = frames[i]; const v = new THREE.Vector3(f.x, f.y, f.z); v.project(camera); const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight; return [Math.round((v.x * 0.5 + 0.5) * w), Math.round((-v.y * 0.5 + 0.5) * h)]; } };
 
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
