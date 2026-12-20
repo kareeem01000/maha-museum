@@ -448,7 +448,7 @@ function update(dt) {
   updateLabel(focusIdx);
 
   /* النهاية */
-  if (!done && zPos <= Z_END + 0.6) finish();
+
 }
 
 const labEl = () => document.getElementById('lab');
