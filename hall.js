@@ -306,12 +306,13 @@ function verseTex(lines) {
 
 /* ───────────── الحركة ───────────── */
 function nearest() {
-  let best = 0, bd = 1e9;
+  let best = -1, bd = 1e9, any = 0, ad = 1e9;
   for (let i = 0; i < N; i++) {
     const d = Math.abs(frames[i].z - zPos);
-    if (d < bd) { bd = d; best = i; }
+    if (d < ad) { ad = d; any = i; }
+    if (frames[i].z <= camPos.z - 0.35 && d < bd) { bd = d; best = i; }
   }
-  return best;
+  return best >= 0 ? best : any;
 }
 
 function update(dt) {
@@ -400,18 +401,20 @@ function updateLabel(i, near) {
     if (s) { s.textContent = D[i].sub || ''; s.style.display = D[i].sub ? 'block' : 'none'; }
     labIdx = i;
   }
-  const v = new THREE.Vector3(
-    f.side * (X_WALL - 0.02),
-    f.y - f.h / 2 - 0.20,
-    f.z
-  );
-  v.project(camera);
   const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
-  const sx = (v.x * 0.5 + 0.5) * w;
-  const sy = (-v.y * 0.5 + 0.5) * h;
-  let vis = v.z < 1 && d < 6.6 ? clamp(1 - (d - 3.2) / 3.4, 0, 1) : 0;
-  const cx = clamp(sx, 78, w - 78);
-  lab.style.transform = 'translate(-50%,0) translate(' + cx.toFixed(1) + 'px,' + clamp(sy, 96, h - 64).toFixed(1) + 'px)';
+  const half = Math.min(w * 0.32, 120) + 6;
+  const wp = new THREE.Vector3(f.side * (X_WALL - 0.02), f.y - f.h / 2 - 0.18, f.z);
+  const vz = wp.clone().applyMatrix4(camera.matrixWorldInverse).z;
+  let vis = 0;
+  if (vz < -0.8 && d < 7.2) {
+    const v = wp.clone().project(camera);
+    const sx = (v.x * 0.5 + 0.5) * w;
+    const sy = (-v.y * 0.5 + 0.5) * h;
+    if (sx > half && sx < w - half && sy > 84 && sy < h - 62) {
+      vis = clamp(1 - (d - 3.4) / 3.8, 0, 1);
+      lab.style.transform = 'translate(-50%,0) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
+    }
+  }
   lab.style.opacity = vis.toFixed(2);
 }
 
