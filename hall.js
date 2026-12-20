@@ -252,7 +252,7 @@ function build() {
 
     const y = 1.70 + ((i % 3) - 1) * 0.05;
     const g = new THREE.Group();
-    g.position.set(side * X_WALL, y, z);
+    g.position.set(side * (X_WALL - 0.05), y, z);
     g.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
 
     const gold = new THREE.Mesh(matGeo, goldMat);
@@ -279,7 +279,7 @@ function build() {
     /* هالة نور على الحيطة */
     const halo = new THREE.Sprite(glowMat.clone());
     halo.scale.set(Math.max(2.9, w * 2.6), Math.max(2.6, h * 2.1), 1);
-    halo.position.z = -0.05;
+    halo.position.z = -0.038;
     halo.material.opacity = 0.5;
     g.add(halo);
 
@@ -382,7 +382,7 @@ function update(dt) {
   if (rail) rail.style.width = clamp(((Z_START - zPos) / (Z_START - Z_END)) * 100, 0, 100).toFixed(1) + '%';
 
   /* العنوان المعلّق على اللوحة */
-  updateLabel(focusIdx >= 0 ? focusIdx : curIdx, near);
+  updateLabel(focusIdx);
 
   /* النهاية */
   if (!done && zPos <= Z_END + 0.6) finish();
@@ -390,32 +390,49 @@ function update(dt) {
 
 const labEl = () => document.getElementById('lab');
 let labIdx = -1;
-function updateLabel(i, near) {
-  const lab = labEl();
-  if (!lab) return;
+
+function labPoint(i) {
   const f = frames[i];
-  const d = Math.abs(f.z - zPos);
-  if (labIdx !== i) {
-    const b = lab.querySelector('b'), s = lab.querySelector('span');
-    if (b) b.textContent = D[i].name || '';
-    if (s) { s.textContent = D[i].sub || ''; s.style.display = D[i].sub ? 'block' : 'none'; }
-    labIdx = i;
-  }
-  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
-  const half = Math.min(w * 0.32, 120) + 6;
   const wp = new THREE.Vector3(f.side * (X_WALL - 0.02), f.y - f.h / 2 - 0.18, f.z);
   const vz = wp.clone().applyMatrix4(camera.matrixWorldInverse).z;
-  let vis = 0;
-  if (vz < -0.8 && d < 7.2) {
-    const v = wp.clone().project(camera);
-    const sx = (v.x * 0.5 + 0.5) * w;
-    const sy = (-v.y * 0.5 + 0.5) * h;
-    if (sx > half && sx < w - half && sy > 84 && sy < h - 62) {
-      vis = clamp(1 - (d - 3.4) / 3.8, 0, 1);
-      lab.style.transform = 'translate(-50%,0) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
+  if (vz > -0.8) return null;
+  const v = wp.project(camera);
+  const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
+  const sx = (v.x * 0.5 + 0.5) * w;
+  const sy = (-v.y * 0.5 + 0.5) * h;
+  const half = Math.min(w * 0.32, 120) + 4;
+  if (sx < half || sx > w - half || sy < 84 || sy > h - 58) return null;
+  return { sx: sx, sy: sy, d: Math.abs(f.z - camPos.z) };
+}
+
+function updateLabel(focus) {
+  const lab = labEl();
+  if (!lab) return;
+  let idx = -1, pt = null;
+  if (focus >= 0) {
+    pt = labPoint(focus);
+    if (pt) idx = focus;
+  } else {
+    const cand = [];
+    for (let i = 0; i < N; i++) {
+      const dz = camPos.z - frames[i].z;
+      if (dz > 0.8 && dz < 7.4) cand.push([dz, i]);
+    }
+    cand.sort(function (a, b) { return a[0] - b[0]; });
+    for (let k = 0; k < cand.length; k++) {
+      const p = labPoint(cand[k][1]);
+      if (p) { idx = cand[k][1]; pt = p; break; }
     }
   }
-  lab.style.opacity = vis.toFixed(2);
+  if (idx < 0) { lab.style.opacity = '0'; return; }
+  if (labIdx !== idx) {
+    const b = lab.querySelector('b'), sp = lab.querySelector('span');
+    if (b) b.textContent = D[idx].name || '';
+    if (sp) { sp.textContent = D[idx].sub || ''; sp.style.display = D[idx].sub ? 'block' : 'none'; }
+    labIdx = idx;
+  }
+  lab.style.transform = 'translate(-50%,0) translate(' + pt.sx.toFixed(1) + 'px,' + pt.sy.toFixed(1) + 'px)';
+  lab.style.opacity = clamp(1 - (pt.d - 3.6) / 3.6, 0, 1).toFixed(2);
 }
 
 function finish() {
