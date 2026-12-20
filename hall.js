@@ -417,9 +417,9 @@ function update(dt) {
   if (focusing) {
     const ff = frames[focusIdx];
     tx = ff.x + ff.nx * ff.focusD;
-    ty = ff.y + 0.02;
+    ty = ff.y - 0.06;
     tz = ff.z + ff.nz * ff.focusD;
-    lx = ff.x; ly = ff.y; lz = ff.z;
+    lx = ff.x; ly = ff.y - 0.20; lz = ff.z;
   } else {
     tx = f.side * 0.62 * near;
     ty = EYE + Math.sin(now * 0.0007) * 0.012;
