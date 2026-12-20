@@ -368,7 +368,7 @@ function build() {
 
   /* ── لوحات الألوان (تُختار من العنوان: ?p=a أو ?p=b) ── */
   const P = (function () {
-    try { return new URLSearchParams(location.search).get('p'); } catch (e) { return null; }
+    try { return new URLSearchParams(location.search).get('p') || 'b'; } catch (e) { return 'b'; }
   })();
   function flat(m, noNrm) {
     m.map = null; if (noNrm) m.normalMap = null; m.needsUpdate = true; return m;
