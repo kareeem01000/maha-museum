@@ -452,7 +452,7 @@ function update(dt) {
 }
 
 const labEl = () => document.getElementById('lab');
-let labIdx = -1;
+let labIdx = -1, labHalf = 90;
 
 function labPoint(i) {
   const f = frames[i];
@@ -492,10 +492,10 @@ function updateLabel(focus) {
     if (b) b.textContent = D[idx].name || '';
     if (sp) { sp.textContent = D[idx].sub || ''; sp.style.display = D[idx].sub ? 'block' : 'none'; }
     labIdx = idx;
+    labHalf = Math.max(60, Math.min(lab.offsetWidth || 180, 0.58 * renderer.domElement.clientWidth) / 2 + 6);
   }
   const ww = renderer.domElement.clientWidth;
-  const half = Math.min(ww * 0.32, 120) + 4;
-  const cx = clamp(pt.sx, half, ww - half);
+  const cx = clamp(pt.sx, labHalf, ww - labHalf);
   lab.style.transform = 'translate(-50%,0) translate(' + cx.toFixed(1) + 'px,' + pt.sy.toFixed(1) + 'px)';
   lab.style.opacity = clamp((9.6 - pt.d) / 2.4, 0, 1).toFixed(2);
 }
