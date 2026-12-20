@@ -239,8 +239,8 @@ function build() {
     rg.addColorStop(1, 'rgba(120,80,40,0)');
     g.fillStyle = rg; g.fillRect(0, 0, w, h);
   });
-  const niche = new THREE.Mesh(new THREE.PlaneGeometry(2.72, 2.62), new THREE.MeshBasicMaterial({ map: nicheTex }));
-  niche.position.set(0, 1.78, Z_END_WALL + 0.03);
+  const niche = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.62), new THREE.MeshBasicMaterial({ map: nicheTex }));
+  niche.position.set(0, 1.81, Z_END_WALL + 0.03);
   scene.add(niche);
 
   /* إضاءة السقف: وحدات غائرة بعلبة ونيون */
