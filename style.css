@@ -262,6 +262,9 @@ body.ready .door-stage{animation:riseIn 1.15s .2s var(--ease) both}
 .ex .mat.capped img{
   aspect-ratio:1/2;height:100%;object-fit:contain;object-position:center;
 }
+.ex .mat.capped.wide img{
+  aspect-ratio:3/4;
+}
 .ex figcaption{padding:10px 4px 5px;text-align:center;color:var(--paper-ink)}
 .ex figcaption b{display:block;font-family:'Amiri',serif;font-weight:700;font-size:19px;line-height:1.3;color:var(--gold-2)}
 .ex figcaption span{display:block;font-size:12.5px;color:var(--gold);margin-top:5px;line-height:1.5}
