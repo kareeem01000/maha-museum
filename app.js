@@ -221,7 +221,9 @@
     swayX += (tSwayX - swayX) * 0.05;
     swayY += (tSwayY - swayY) * 0.05;
 
-    var q = p * (N - 1);            // أي معرض في البؤرة
+    var LEAD = 0.06;
+    var pp = Math.max(0, (p - LEAD) / (1 - LEAD));
+    var q = Math.min(N - 1, pp * (N - 1));   // أي معرض في البؤرة
     for (var i = 0; i < N; i++) {
       var d = q - i;                 // المسافة عن البؤرة
       var ad = Math.abs(d);
@@ -324,11 +326,18 @@
   var card = document.getElementById('card');
   var count = document.getElementById('count');
   (function countdown() {
-    var target = new Date(2027, 2, 13, 20, 0, 0);
-    var days = Math.ceil((target - new Date()) / 86400000);
-    if (days > 1) count.textContent = 'فاضل ' + days + ' يوم';
-    else if (days === 1) count.textContent = 'فاضل يوم واحد';
-    else count.textContent = '';
+    var target = new Date(2027, 2, 13, 0, 0, 0);
+    function tick() {
+      var now = new Date();
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      var days = Math.round((target - today) / 86400000);
+      if (days > 1) count.textContent = 'فاضل ' + days + ' يوم';
+      else if (days === 1) count.textContent = 'فاضل يوم واحد';
+      else if (days === 0) count.textContent = 'النهاردة';
+      else count.textContent = '';
+    }
+    tick();
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
   })();
 
   var cio = new IntersectionObserver(function (entries) {
