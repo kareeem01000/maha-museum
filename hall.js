@@ -284,7 +284,7 @@ function build() {
   scene.add(keyLight);
   scene.add(keyLight.target);
 
-  const endGlow = new THREE.PointLight(0xffd9a0, 11, 16, 1.6);
+  const endGlow = new THREE.PointLight(0xffd9a0, 3.2, 14, 1.8);
   endGlow.position.set(0, 2.35, Z_END_WALL + 1.1);
   scene.add(endGlow);
 
@@ -349,7 +349,7 @@ function build() {
   });
 
   const shadowMat = new THREE.MeshBasicMaterial({ map: contactTex, transparent: true, opacity: 0.9, depthWrite: false, color: 0x000000 });
-  const poolMat = new THREE.SpriteMaterial({ name: 'halo', map: poolTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.4 });
+  const poolMat = new THREE.MeshBasicMaterial({ name: 'halo', map: poolTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.4 });
   const glassMat = new THREE.MeshStandardMaterial({
     color: 0xffffff, roughness: 0.14, metalness: 0.9, transparent: true, opacity: 0.05,
     envMapIntensity: 0.55, depthWrite: false
@@ -426,10 +426,9 @@ function build() {
     g.add(sh);
 
     /* هالة النور على الحيطة */
-    const halo = new THREE.Sprite(poolMat.clone());
-    halo.scale.set(w * 1.62, h * 1.95, 1);
-    halo.position.set(0, 0.16 * h, 0.006);
-    halo.renderOrder = 2;
+    const halo = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.62, h * 1.95), poolMat.clone());
+    halo.position.set(0, 0.16 * h, -0.004);
+    halo.renderOrder = 0;
     g.add(halo);
 
     /* الإطار الخشبي: بروز حقيقي + شطفة */
@@ -454,15 +453,10 @@ function build() {
     } else {
       photo = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.02, h - 0.02), new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.5, metalness: 0, envMapIntensity: 0.35 }));
     }
+    if (isEnd) { photo.material.emissiveIntensity = 0; photo.material.emissive = new THREE.Color(0x000000); }
     photo.position.z = 0.016;
     photo.userData.i = i;
     g.add(photo);
-
-    /* زجاج قدّام الصورة */
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.02, h + 0.02), glassMat);
-    glass.position.z = 0.056;
-    glass.renderOrder = 3;
-    g.add(glass);
 
     scene.add(g);
     frames.push({ g, photo, z, x, side, nx, nz, tx: isEnd ? 1 : 0, tz: isEnd ? 0 : 1,
