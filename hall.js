@@ -48,7 +48,7 @@ const Z_START = 5.2;
 const N_SIDE = N - 1;                                   // آخر صورة معلقة على حيطة النهاية
 const K_MAX = Math.floor((N_SIDE - 1) / 2);
 const Z_LAST_SIDE = -(K_MAX * SPACING);
-const END_FOCUS_D = 2.15;                               // مسافة الوقوف قدام آخر صورة
+const END_FOCUS_D = 2.6;                               // مسافة الوقوف قدام آخر صورة
 const Z_END_WALL = Z_LAST_SIDE - 7.4;
 const Z_FAR = Z_END_WALL - 0.4;
 const Z_STOP = Z_END_WALL + END_FOCUS_D;
@@ -172,7 +172,7 @@ function build() {
   /* السقف: جبس دافي */
   const ceilTex = cTex(64, 64, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, w, 0);
-    gr.addColorStop(0, '#a99a80'); gr.addColorStop(0.5, '#c6b598'); gr.addColorStop(1, '#a99a80');
+    gr.addColorStop(0, '#7e7059'); gr.addColorStop(0.5, '#96876d'); gr.addColorStop(1, '#7e7059');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
   }, [1, 14]);
   const ceil = new THREE.Mesh(
@@ -186,10 +186,11 @@ function build() {
   /* الحيطان: جبس كريمي دافي */
   const wallTex = cTex(128, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, '#cdbb99');
-    gr.addColorStop(0.35, '#f2e5cb');
-    gr.addColorStop(0.72, '#e3d1af');
-    gr.addColorStop(1, '#c2ae8b');
+    gr.addColorStop(0, '#8d7d64');
+    gr.addColorStop(0.2, '#bda986');
+    gr.addColorStop(0.56, '#dccaa6');
+    gr.addColorStop(0.82, '#b7a381');
+    gr.addColorStop(1, '#8e7a5c');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 800; i++) {
       g.fillStyle = 'rgba(255,252,240,' + (Math.random() * 0.05) + ')';
@@ -239,8 +240,8 @@ function build() {
     rg.addColorStop(1, 'rgba(120,80,40,0)');
     g.fillStyle = rg; g.fillRect(0, 0, w, h);
   });
-  const niche = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 3.62), new THREE.MeshBasicMaterial({ map: nicheTex }));
-  niche.position.set(0, 1.81, Z_END_WALL + 0.03);
+  const niche = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.16), new THREE.MeshBasicMaterial({ map: nicheTex }));
+  niche.position.set(0, 1.72, Z_END_WALL + 0.03);
   scene.add(niche);
 
   /* إضاءة السقف: وحدات غائرة بعلبة ونيون */
@@ -254,7 +255,7 @@ function build() {
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
   });
   const glowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.5 });
-  const stripGlowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.28 });
+  const stripGlowMat = new THREE.SpriteMaterial({ map: glowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.12 });
 
   const poolTex = cTex(128, 128, (g, w, h) => {
     const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
@@ -273,7 +274,7 @@ function build() {
     tube.position.set(0, WALL_H - 0.095, z);
     scene.add(tube);
     const gl = new THREE.Sprite(stripGlowMat);
-    gl.scale.set(1.7, 1.15, 1);
+    gl.scale.set(1.25, 0.85, 1);
     gl.position.set(0, WALL_H - 0.24, z);
     scene.add(gl);
     housing.userData.glow = gl; housing.userData.tube = tube;
@@ -305,8 +306,8 @@ function build() {
 
     let h, w;
     if (isEnd) {
-      w = 1.34; h = w / ar;
-      if (h > 1.92) { h = 1.92; w = h * ar; }
+      w = 1.55; h = w / ar;
+      if (h > 1.95) { h = 1.95; w = h * ar; }
     } else {
       h = 1.62; w = h * ar;
       if (ar >= 1) { w = 2.02; h = w / ar; }
@@ -344,11 +345,12 @@ function build() {
     const halo = new THREE.Sprite(glowMat.clone());
     halo.scale.set(Math.max(2.9, w * 2.6), Math.max(2.6, h * 2.1), 1);
     halo.position.z = -0.038;
-    halo.material.opacity = 0.42;
+    halo.material.opacity = 0.34;
     g.add(halo);
 
     scene.add(g);
-    frames.push({ g, photo, z, x, side, nx, nz, focusD: isEnd ? END_FOCUS_D : 1.62, w, h, y, halo });
+    frames.push({ g, photo, z, x, side, nx, nz, tx: isEnd ? 1 : 0, tz: isEnd ? 0 : 1,
+      focusD: isEnd ? END_FOCUS_D : 1.32, w, h, y, halo });
   }
 }
 
@@ -477,7 +479,14 @@ function labPoint(i) {
   const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
   const sx = (v.x * 0.5 + 0.5) * w;
   const sy = (-v.y * 0.5 + 0.5) * h;
-  if (sx < 22 || sx > w - 22 || sy < 84 || sy > h - 58) return null;
+  if (sy < 84 || sy > h - 58) return null;
+  /* نص اللوحة على الشاشة: لو أكتر من نصها بره، اخفي العنوان */
+  const a = new THREE.Vector3(f.x - f.tx * f.w / 2, f.y, f.z - f.tz * f.w / 2).project(camera);
+  const b2 = new THREE.Vector3(f.x + f.tx * f.w / 2, f.y, f.z + f.tz * f.w / 2).project(camera);
+  const sx1 = (a.x * 0.5 + 0.5) * w, sx2 = (b2.x * 0.5 + 0.5) * w;
+  const lo = Math.min(sx1, sx2), hi = Math.max(sx1, sx2);
+  const visible = Math.min(hi, w) - Math.max(lo, 0);
+  if (visible < (hi - lo) * 0.55) return null;
   return { sx: sx, sy: sy, d: Math.abs(f.z - camPos.z) };
 }
 
@@ -509,7 +518,7 @@ function updateLabel(focus) {
     labHalf = Math.max(60, Math.min(lab.offsetWidth || 180, 0.58 * renderer.domElement.clientWidth) / 2 + 6);
   }
   const ww = renderer.domElement.clientWidth;
-  const cx = clamp(pt.sx, labHalf, ww - labHalf);
+  const cx = clamp(pt.sx, labHalf + 16, ww - labHalf - 16);
   lab.style.transform = 'translate(-50%,0) translate(' + cx.toFixed(1) + 'px,' + pt.sy.toFixed(1) + 'px)';
   lab.style.opacity = clamp((9.6 - pt.d) / 2.4, 0, 1).toFixed(2);
 }
