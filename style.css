@@ -38,6 +38,7 @@ body.ready .veil{opacity:0}
 }
 
 .sound{
+  background:none!important;border:0!important;box-shadow:none!important;opacity:.5;
   position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;z-index:40;
   width:38px;height:38px;border-radius:50%;
   display:grid;place-items:center;
@@ -46,7 +47,7 @@ body.ready .veil{opacity:0}
   opacity:0;transform:scale(.85);
   transition:opacity .5s ease,transform .5s var(--ease),border-color .3s;
 }
-body.ready .sound{opacity:1;transform:scale(1)}
+body.ready.in-hall .sound{opacity:1;transform:scale(1)}
 .sound svg{width:19px;height:19px;fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round}
 .sound svg path:first-child{fill:var(--gold);stroke:none}
 .sound .w1,.sound .w2{opacity:0;transition:opacity .3s}
@@ -59,134 +60,46 @@ body.ready .sound{opacity:1;transform:scale(1)}
 
 /* ═══════════════ الباب ═══════════════ */
 .entry{
-  position:relative;z-index:5;
-  min-height:100svh;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  gap:clamp(14px,4vh,30px);
-  padding:calc(env(safe-area-inset-top,0px) + 26px) 18px calc(env(safe-area-inset-bottom,0px) + 26px);
+  position:fixed;inset:0;z-index:6;
+  overflow:hidden;background:#080706;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:opacity .9s ease;
+}
+.entry.gone{opacity:0;pointer-events:none}
+#doorCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.entry-scrim{
+  position:absolute;inset:0;pointer-events:none;
   background:
-    radial-gradient(120% 70% at 50% 42%, rgba(96,32,40,.34) 0%, rgba(20,10,14,.9) 46%, #07070b 78%),
-    radial-gradient(60% 40% at 50% 96%, rgba(216,178,106,.10), transparent 70%);
+    radial-gradient(120% 70% at 50% 46%, transparent 30%, rgba(0,0,0,.38) 72%, rgba(0,0,0,.78) 100%),
+    linear-gradient(180deg, rgba(0,0,0,.5) 0%, transparent 22%, transparent 58%, rgba(0,0,0,.55) 78%, rgba(0,0,0,.8) 100%);
 }
-.entry-top{text-align:center;display:grid;gap:10px}
-.title{
-  font-family:'Amiri',serif;font-weight:700;
-  font-size:clamp(46px,16vw,64px);line-height:1.06;
-  color:var(--gold-2);
-  text-shadow:0 0 34px rgba(216,178,106,.30),0 0 2px rgba(255,235,190,.5);
-}
-.orn-line{
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  margin:6px auto 2px;width:120px;opacity:.75;
-}
-.orn-line::before,.orn-line::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,rgba(216,178,106,.7))}
-.orn-line::after{background:linear-gradient(90deg,rgba(216,178,106,.7),transparent)}
-.orn-line i{width:5px;height:5px;background:var(--gold);transform:rotate(45deg);display:block}
-.from{font-size:14px;color:var(--muted);font-weight:300}
-.from b{font-weight:600;color:#eadfc6}
+.doorway{position:absolute;inset:0;pointer-events:none}
 
-.door-stage{perspective:1000px;perspective-origin:50% 48%;margin:0}
-.doorway{
-  position:relative;
-  width:min(58vw,224px);aspect-ratio:.55;
-  border-radius:112px 112px 4px 4px;
-  background:
-    radial-gradient(ellipse at 50% 68%, #fff2d2 0%, #f2cf90 18%, #d8a955 42%, #8a5c26 68%, #33200e 100%);
-  box-shadow:
-    0 0 0 1px rgba(216,178,106,.65),
-    0 0 0 6px #0b0807,
-    0 0 0 7px rgba(216,178,106,.36),
-    0 34px 80px rgba(0,0,0,.8),
-    0 0 130px rgba(216,178,106,.26);
+.entry-type{
+  position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 8.5vh);
+  text-align:center;display:grid;justify-items:center;gap:9px;
+  pointer-events:none;isolation:isolate;
 }
-.door-stage::after{
-  content:"";position:absolute;left:50%;bottom:-4%;width:78%;height:26px;margin-left:-39%;
-  background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,.85),transparent 70%);
-  filter:blur(6px);z-index:-1;
+.entry-type::before{
+  content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:96vw;height:170px;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side, rgba(0,0,0,.66), rgba(0,0,0,.34) 55%, rgba(0,0,0,0) 100%);
 }
-.doorway::after{
-  content:"";position:absolute;inset:-18px -22px -10px;
-  background:radial-gradient(ellipse at 50% 55%,rgba(255,214,150,.20),transparent 62%);
-  pointer-events:none;filter:blur(8px);
-  animation:breathe 7s ease-in-out infinite;
+.entry-title{
+  font-family:'Amiri',serif;font-weight:400;
+  font-size:16px;letter-spacing:.5em;
+  color:var(--gold-2);padding-right:.5em;
+  text-shadow:0 0 18px rgba(216,178,106,.35);
 }
-@keyframes breathe{0%,100%{opacity:.5}50%{opacity:.95}}
-
-.doorway-light{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
-.doorway-light::before{
-  content:"";position:absolute;inset:0;
-  background:radial-gradient(circle at 50% 62%,rgba(255,244,214,.95),rgba(255,214,150,.35) 40%,transparent 70%);
-  opacity:.85;
+.entry-rule{width:34px;height:1px;background:linear-gradient(90deg,transparent,rgba(216,178,106,.85),transparent)}
+.entry-from{font-size:10.5px;font-weight:300;letter-spacing:.16em;color:rgba(240,220,174,.58)}
+.entry-hint{
+  margin-top:3px;font-size:11px;font-weight:300;letter-spacing:.12em;
+  color:rgba(216,178,106,.82);
+  animation:hintBreathe 5.5s ease-in-out infinite;transition:opacity .5s;
 }
-
-.door{
-  position:absolute;inset:0;
-  border-radius:112px 112px 4px 4px;
-  transform-origin:right center;
-  transform:rotateY(0deg);
-  transition:transform 1.8s cubic-bezier(.22,.9,.2,1),filter 1.8s ease;
-  will-change:transform;
-  border-radius:3px;
-  background:
-    repeating-linear-gradient(90deg,rgba(255,255,255,.014) 0 2px,transparent 2px 6px),
-    linear-gradient(180deg,#31241b 0%,#1d1512 44%,#0f0b09 100%);
-  box-shadow:inset 0 0 0 1px rgba(216,178,106,.30),inset 0 0 44px rgba(0,0,0,.9),0 2px 0 rgba(0,0,0,.6);
-  backface-visibility:hidden;
-}
-.door-face{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
-.door-face::after{
-  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:
-    linear-gradient(90deg,rgba(255,222,168,.20),transparent 16%),
-    radial-gradient(120% 60% at 50% 0%,rgba(255,214,150,.14),transparent 60%);
-}
-.door-face::before{
-  content:"";position:absolute;inset:7px;border:1px solid rgba(216,178,106,.20);border-radius:2px;
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.5);
-}
-.panel{
-  position:absolute;left:14%;right:14%;
-  background:linear-gradient(180deg,#241b15,#140f0c);
-  border:1px solid rgba(216,178,106,.22);border-radius:2px;
-  box-shadow:inset 0 0 16px rgba(0,0,0,.9),inset 0 1px 0 rgba(216,178,106,.10);
-}
-.panel-a{top:12%;height:34%;border-radius:90px 90px 2px 2px}
-.panel-b{top:55%;height:17%}
-.panel-c{top:76%;height:17%}
-.knob{
-  position:absolute;left:11px;top:54%;width:13px;height:13px;margin-top:-6px;border-radius:50%;
-  background:radial-gradient(circle at 34% 30%,#fff0c8,#d2a256 55%,#7a5423);
-  box-shadow:0 0 12px rgba(255,214,140,.55),0 1px 2px rgba(0,0,0,.8);
-}
-.knob i{position:absolute;left:10px;top:5px;width:11px;height:3px;border-radius:2px;background:linear-gradient(90deg,#8a6230,#d2a256)}
-.knob::before{
-  content:"";position:absolute;left:-3px;top:-22px;width:19px;height:56px;border-radius:9px;
-  background:linear-gradient(90deg,#3a2a17,#8a6230 40%,#c79b52 60%,#3a2a17);
-  box-shadow:0 0 10px rgba(0,0,0,.7);z-index:-1;
-}
-.door-light{
-  position:absolute;left:-1px;top:0;bottom:0;width:0;
-  background:linear-gradient(90deg,rgba(255,236,190,0),rgba(255,236,190,.95));
-  opacity:0;border-radius:2px;
-}
-.doorway.open .door{transform:rotateY(-102deg);filter:brightness(.42) saturate(.9)}
-.doorway.open .door-light{animation:spill 1.7s .15s forwards}
-.doorway.open .doorway-light::before{animation:flood 1.8s .2s forwards}
-@keyframes spill{0%{opacity:0;width:0}45%{opacity:1;width:7px}100%{opacity:.85;width:2px}}
-@keyframes flood{0%{opacity:.85;transform:scale(1)}100%{opacity:1;transform:scale(1.12)}}
-
-.entry-top{opacity:0}
-body.ready .entry-top{animation:riseIn .95s .05s var(--ease) both}
-body.ready .door-stage{animation:riseIn 1.15s .2s var(--ease) both}
-@keyframes riseIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
-
-.tap-hint{
-  font-size:13px;color:var(--gold);opacity:.8;
-  animation:tapPulse 2.4s ease-in-out infinite;
-  transition:opacity .4s;
-}
-@keyframes tapPulse{0%,100%{opacity:.45}50%{opacity:.95}}
-.tap-hint.hide{opacity:0}
+.entry-hint.hide{opacity:0}
+@keyframes hintBreathe{0%,100%{opacity:.42}50%{opacity:.9}}
 
 /* ═══════════════ الممر ═══════════════ */
 .walk{position:relative;height:560svh;z-index:5}

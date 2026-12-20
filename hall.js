@@ -271,7 +271,8 @@ function build() {
   scene.add(bbEnd);
 
   /* ── إضاءة: هيمي دافي + سبوت واحد بظل يتحرك مع الكاميرا ── */
-  scene.add(new THREE.HemisphereLight(0xffe2bb, 0x241a10, 0.54));
+  const hemiLight = new THREE.HemisphereLight(0xffe2bb, 0x241a10, 0.54);
+  scene.add(hemiLight);
 
   keyLight = new THREE.SpotLight(0xffe0b8, 18, 30, 1.0, 0.92, 1.4);
   keyLight.position.set(0, WALL_H - 0.25, 2);
@@ -364,6 +365,43 @@ function build() {
     normalMap: tx('frame_nrm.jpg', false, 1.1, 1.1),
     color: 0x8f6f48, roughness: 0.46, metalness: 0.03, envMapIntensity: 0.8
   });
+
+  /* ── لوحات الألوان (تُختار من العنوان: ?p=a أو ?p=b) ── */
+  const P = (function () {
+    try { return new URLSearchParams(location.search).get('p'); } catch (e) { return null; }
+  })();
+  function flat(m, noNrm) {
+    m.map = null; if (noNrm) m.normalMap = null; m.needsUpdate = true; return m;
+  }
+  if (P === 'a') {
+    /* جاليري نهار: جبس عاجي، باركيه إسبريسو، براويز دهبي */
+    flat(wallMat).color.set(0xf6f0e5); wallMat.envMapIntensity = 0.4;
+    flat(endMat).color.set(0xf9f3e8); endMat.envMapIntensity = 0.34;
+    flat(ceil.material, true).color.set(0xdad4c8); ceil.material.emissive.set(0x6d6961);
+    floor.material.color.set(0x120c08); floor.material.roughness = 0.24; floor.material.metalness = 0.36; floor.material.envMapIntensity = 0.6;
+    baseMat.color.set(0x121110); baseMat.envMapIntensity = 0.5;
+    flat(woodMat).color.set(0xc9a25c); woodMat.metalness = 0.45; woodMat.roughness = 0.38; woodMat.envMapIntensity = 1.0;
+    hemiLight.color.set(0xfff6ea); hemiLight.groundColor.set(0x2e2822); hemiLight.intensity = 1.0;
+    keyLight.color.set(0xfff4e4); keyLight.intensity = 22;
+    endGlow.color.set(0xffeccd); endGlow.intensity = 6;
+    tubeMat.emissive.set(0xfffaf0);
+    scene.fog.color.set(0x8a8175);
+  } else if (P === 'b') {
+    /* ليل: كحلي-فحمي، أرضية حجر مصقول، بقع نور شامبانيا */
+    flat(wallMat).color.set(0x2f3a52); wallMat.envMapIntensity = 0.45;
+    wallMat.emissive.set(0x0c121e); wallMat.emissiveIntensity = 1;
+    flat(endMat).color.set(0x333f58); endMat.envMapIntensity = 0.4;
+    endMat.emissive.set(0x0d1421); endMat.emissiveIntensity = 1;
+    flat(ceil.material, true).color.set(0x1e2434); ceil.material.emissive.set(0x0e131f);
+    flat(floor.material).color.set(0x0a0c11); floor.material.roughness = 0.11; floor.material.metalness = 0.16; floor.material.envMapIntensity = 0.45;
+    baseMat.color.set(0x0a0c12); baseMat.envMapIntensity = 0.6;
+    flat(woodMat).color.set(0xd2ad68); woodMat.metalness = 0.5; woodMat.roughness = 0.34; woodMat.envMapIntensity = 1.0;
+    hemiLight.color.set(0x8fa6cc); hemiLight.groundColor.set(0x080b12); hemiLight.intensity = 0.42;
+    keyLight.color.set(0xffd79a); keyLight.intensity = 30;
+    endGlow.color.set(0xffcf8a); endGlow.intensity = 5;
+    tubeMat.emissive.set(0xffe6c0);
+    scene.fog.color.set(0x1b2334);
+  }
 
   /* مسافة الوقوف قدام اللوحة */
   const vAspect = (window.innerWidth || 360) / (window.innerHeight || 780);

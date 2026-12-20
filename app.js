@@ -182,6 +182,7 @@
     soundBtn.setAttribute('aria-pressed', 'true');
     setTimeout(function () {
       flash();
+      body.classList.add('in-hall');
       entry.classList.add('gone');
       walk.classList.add('on');
       if (window.Hall) window.Hall.start();
