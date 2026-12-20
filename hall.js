@@ -139,7 +139,7 @@ function build() {
   renderer.setClearColor(0x0b0908, 1);
 
   scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x140f0b, 0.0135);
+  scene.fog = new THREE.FogExp2(0x241a12, 0.0112);
 
   camera = new THREE.PerspectiveCamera(76, 1, 0.1, 220);
   camera.position.copy(camPos);
@@ -147,7 +147,7 @@ function build() {
 
   /* الأرضية: خشب داكن بلمعة خفيفة */
   const floorTex = cTex(256, 256, (g, w, h) => {
-    g.fillStyle = '#3b2b1e'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#4d3826'; g.fillRect(0, 0, w, h);
     const rows = 8;
     for (let p = 0; p < rows; p++) {
       const y = p * (h / rows);
@@ -172,7 +172,7 @@ function build() {
   /* السقف: جبس دافي */
   const ceilTex = cTex(64, 64, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, w, 0);
-    gr.addColorStop(0, '#8b7c66'); gr.addColorStop(0.5, '#a8977c'); gr.addColorStop(1, '#8b7c66');
+    gr.addColorStop(0, '#a99a80'); gr.addColorStop(0.5, '#c6b598'); gr.addColorStop(1, '#a99a80');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
   }, [1, 14]);
   const ceil = new THREE.Mesh(
@@ -186,10 +186,10 @@ function build() {
   /* الحيطان: جبس كريمي دافي */
   const wallTex = cTex(128, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, '#b2a084');
-    gr.addColorStop(0.42, '#dac8a7');
-    gr.addColorStop(0.72, '#cbb896');
-    gr.addColorStop(1, '#9e8a6d');
+    gr.addColorStop(0, '#cdbb99');
+    gr.addColorStop(0.35, '#f2e5cb');
+    gr.addColorStop(0.72, '#e3d1af');
+    gr.addColorStop(1, '#c2ae8b');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 800; i++) {
       g.fillStyle = 'rgba(255,252,240,' + (Math.random() * 0.05) + ')';
@@ -215,7 +215,7 @@ function build() {
   /* حيطة النهاية: وجهة النظر */
   const endTex = cTex(256, 256, (g, w, h) => {
     const gr = g.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, '#b2a084'); gr.addColorStop(0.5, '#ddcbab'); gr.addColorStop(1, '#9c886b');
+    gr.addColorStop(0, '#cdbb99'); gr.addColorStop(0.5, '#f4e7cd'); gr.addColorStop(1, '#c2ae8b');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
     const rg = g.createRadialGradient(w / 2, h * 0.44, 4, w / 2, h * 0.44, w * 0.78);
     rg.addColorStop(0, 'rgba(255,222,172,0.60)');
@@ -231,7 +231,7 @@ function build() {
 
   /* إضاءة السقف: وحدات غائرة بعلبة ونيون */
   const housingMat = new THREE.MeshBasicMaterial({ color: 0x2b221a });
-  const stripMat = new THREE.MeshBasicMaterial({ color: 0xfff0d2 });
+  const stripMat = new THREE.MeshBasicMaterial({ color: 0xffe9c8 });
   const glowTex = cTex(64, 64, (g, w, h) => {
     const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
     gr.addColorStop(0, 'rgba(255,222,168,0.85)');
@@ -259,7 +259,7 @@ function build() {
     tube.position.set(0, WALL_H - 0.095, z);
     scene.add(tube);
     const gl = new THREE.Sprite(stripGlowMat);
-    gl.scale.set(2.1, 1.5, 1);
+    gl.scale.set(1.7, 1.15, 1);
     gl.position.set(0, WALL_H - 0.24, z);
     scene.add(gl);
     housing.userData.glow = gl; housing.userData.tube = tube;
