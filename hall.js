@@ -229,6 +229,20 @@ function build() {
   end.position.set(0, WALL_H / 2, Z_END_WALL);
   scene.add(end);
 
+  /* لوحة داكنة في حيطة النهاية تشيل آخر صورة */
+  const nicheTex = cTex(128, 128, (g, w, h) => {
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, '#3a2c20'); gr.addColorStop(0.5, '#2a2019'); gr.addColorStop(1, '#1b1510');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    const rg = g.createRadialGradient(w / 2, h * 0.42, 4, w / 2, h * 0.42, w * 0.8);
+    rg.addColorStop(0, 'rgba(255,206,150,0.30)');
+    rg.addColorStop(1, 'rgba(120,80,40,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, w, h);
+  });
+  const niche = new THREE.Mesh(new THREE.PlaneGeometry(2.72, 2.62), new THREE.MeshBasicMaterial({ map: nicheTex }));
+  niche.position.set(0, 1.78, Z_END_WALL + 0.03);
+  scene.add(niche);
+
   /* إضاءة السقف: وحدات غائرة بعلبة ونيون */
   const housingMat = new THREE.MeshBasicMaterial({ color: 0x2b221a });
   const stripMat = new THREE.MeshBasicMaterial({ color: 0xffe9c8 });
