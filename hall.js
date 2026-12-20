@@ -48,7 +48,7 @@ const Z_START = 5.2;
 const N_SIDE = N - 1;                                   // آخر صورة معلقة على حيطة النهاية
 const K_MAX = Math.floor((N_SIDE - 1) / 2);
 const Z_LAST_SIDE = -(K_MAX * SPACING);
-const END_FOCUS_D = 2.6;                               // مسافة الوقوف قدام آخر صورة
+const END_FOCUS_D = 2.6;   // يُحسب تلقائيًا في build                               // مسافة الوقوف قدام آخر صورة
 const Z_END_WALL = Z_LAST_SIDE - 7.4;
 const Z_FAR = Z_END_WALL - 0.4;
 const Z_STOP = Z_END_WALL + END_FOCUS_D;
@@ -188,7 +188,7 @@ function build() {
     const gr = g.createLinearGradient(0, 0, 0, h);
     gr.addColorStop(0, '#8d7d64');
     gr.addColorStop(0.2, '#bda986');
-    gr.addColorStop(0.56, '#dccaa6');
+    gr.addColorStop(0.56, '#d4c19d');
     gr.addColorStop(0.82, '#b7a381');
     gr.addColorStop(1, '#8e7a5c');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
@@ -288,6 +288,15 @@ function build() {
     scene.add(pool);
   }
 
+  /* مسافة الوقوف قدام اللوحة: تخلي إطارها جوه الشاشة وسيب الحيطة حوالينها */
+  const vAspect = (window.innerWidth || 360) / (window.innerHeight || 780);
+  const tanV = Math.tan((76 * Math.PI / 180) / 2);
+  function standBack(w, h) {
+    const byW = (w + 0.11) / (0.86 * 2 * tanV * vAspect);
+    const byH = (h + 0.11) / (0.86 * 2 * tanV);
+    return clamp(Math.max(byW, byH), 1.25, 3.6);
+  }
+
   /* اللوحات */
   const matGeo = new THREE.PlaneGeometry(1, 1);
   const goldMat = new THREE.MeshBasicMaterial({ color: 0xb08a44 });
@@ -350,7 +359,7 @@ function build() {
 
     scene.add(g);
     frames.push({ g, photo, z, x, side, nx, nz, tx: isEnd ? 1 : 0, tz: isEnd ? 0 : 1,
-      focusD: isEnd ? END_FOCUS_D : 1.32, w, h, y, halo });
+      focusD: isEnd ? Math.min(END_FOCUS_D, standBack(w, h)) : standBack(w, h), w, h, y, halo });
   }
 }
 
