@@ -187,9 +187,9 @@ function build() {
   fGeo.rotateX(-Math.PI / 2);
   fGeo.rotateY(Math.PI / 2);
   const floor = new THREE.Mesh(fGeo, new THREE.MeshStandardMaterial({ name: 'floor',
-    map: tx('tex/floor_col.jpg', true, 26, 1.5),
-    normalMap: tx('tex/floor_nrm.jpg', false, 26, 1.5),
-    roughnessMap: tx('tex/floor_rgh.jpg', false, 26, 1.5),
+    map: tx('floor_col.jpg', true, 26, 1.5),
+    normalMap: tx('floor_nrm.jpg', false, 26, 1.5),
+    roughnessMap: tx('floor_rgh.jpg', false, 26, 1.5),
     color: 0x4a382a, roughness: 0.34, metalness: 0.22, envMapIntensity: 0.55
   }));
   floor.position.set(0, 0, (Z_START + Z_FAR) / 2);
@@ -200,8 +200,8 @@ function build() {
   const cGeo = new THREE.PlaneGeometry(HALL_W, FLOOR_LEN);
   cGeo.rotateX(Math.PI / 2);
   const ceil = new THREE.Mesh(cGeo, new THREE.MeshStandardMaterial({ name: 'ceil',
-    map: tx('tex/wall_col.jpg', true, 1.5, 24),
-    normalMap: tx('tex/wall_nrm.jpg', false, 1.5, 24),
+    map: tx('wall_col.jpg', true, 1.5, 24),
+    normalMap: tx('wall_nrm.jpg', false, 1.5, 24),
     color: 0x6f5d47, roughness: 0.96, metalness: 0, envMapIntensity: 0.22,
     emissive: 0x3b2c1c, emissiveIntensity: 1
   }));
@@ -211,9 +211,9 @@ function build() {
 
   /* ── الحيطة: جبس/ميكروسمنت كريمي ── */
   const wallMat = new THREE.MeshStandardMaterial({ name: 'wall',
-    map: tx('tex/wall_col.jpg', true, 22, 1.4),
-    normalMap: tx('tex/wall_nrm.jpg', false, 22, 1.4),
-    roughnessMap: tx('tex/wall_rgh.jpg', false, 22, 1.4),
+    map: tx('wall_col.jpg', true, 22, 1.4),
+    normalMap: tx('wall_nrm.jpg', false, 22, 1.4),
+    roughnessMap: tx('wall_rgh.jpg', false, 22, 1.4),
     color: 0xc2b193, roughness: 0.93, metalness: 0, envMapIntensity: 0.3
   });
   const wGeo = new THREE.PlaneGeometry(FLOOR_LEN, WALL_H);
@@ -227,8 +227,8 @@ function build() {
 
   /* ── حيطة النهاية ── */
   const endMat = new THREE.MeshStandardMaterial({
-    map: tx('tex/wall_col.jpg', true, 1.6, 1.7),
-    normalMap: tx('tex/wall_nrm.jpg', false, 1.6, 1.7),
+    map: tx('wall_col.jpg', true, 1.6, 1.7),
+    normalMap: tx('wall_nrm.jpg', false, 1.6, 1.7),
     color: 0xc9b899, roughness: 0.9, metalness: 0, envMapIntensity: 0.24
   });
   const end = new THREE.Mesh(new THREE.PlaneGeometry(HALL_W, WALL_H), endMat);
@@ -356,12 +356,12 @@ function build() {
   });
   const matMat = new THREE.MeshStandardMaterial({ name: 'mat',
     color: 0xefe4cd, roughness: 0.95, metalness: 0,
-    normalMap: tx('tex/wall_nrm.jpg', false, 3, 3), normalScale: new THREE.Vector2(0.25, 0.25),
+    normalMap: tx('wall_nrm.jpg', false, 3, 3), normalScale: new THREE.Vector2(0.25, 0.25),
     envMapIntensity: 0.25
   });
   const woodMat = new THREE.MeshStandardMaterial({ name: 'wood',
-    map: tx('tex/frame_col.jpg', true, 1.1, 1.1),
-    normalMap: tx('tex/frame_nrm.jpg', false, 1.1, 1.1),
+    map: tx('frame_col.jpg', true, 1.1, 1.1),
+    normalMap: tx('frame_nrm.jpg', false, 1.1, 1.1),
     color: 0x8f6f48, roughness: 0.46, metalness: 0.03, envMapIntensity: 0.8
   });
 
