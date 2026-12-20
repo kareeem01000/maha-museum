@@ -182,9 +182,11 @@
     soundBtn.setAttribute('aria-pressed', 'true');
     setTimeout(function () {
       flash();
-      var top = walk.offsetTop;
-      window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
-      setTimeout(function () { walkHint.classList.add('show'); }, 900);
+      entry.classList.add('gone');
+      walk.classList.add('on');
+      if (window.Hall) window.Hall.start();
+      setTimeout(function () { walkHint.classList.add('show'); }, 1600);
+      setTimeout(function () { walkHint.classList.remove('show'); }, 7000);
     }, 1150);
   }
 
@@ -195,75 +197,12 @@
     if (!opened && (e.key === 'Enter' || e.key === ' ')) openDoor();
   });
 
-  /* ───────────── الممر ───────────── */
-  var world = document.getElementById('gallery');
+  /* ───────────── الممر (3D) ───────────── */
   var walkHint = document.getElementById('walkHint');
-  var wallIn = document.getElementById('wallIn');
-  var pool = document.getElementById('pool');
-  var grid = document.getElementById('grid');
-  var railFill = document.getElementById('railFill');
-  var cNow = document.getElementById('cNow');
-  var lastIdx = 0;
-  var exs = [].slice.call(document.querySelectorAll('.ex'));
-  var N = exs.length;
-  var swayX = 0, swayY = 0, tSwayX = 0, tSwayY = 0;
-  var lastP = -1;
-
-  function smooth(t) { return t * t * (3 - 2 * t); }
-
-  function walkTick() {
-    requestAnimationFrame(walkTick);
-    var rect = walk.getBoundingClientRect();
-    if (rect.bottom < -240 || rect.top > window.innerHeight + 240) return;
-    var total = walk.offsetHeight - window.innerHeight;
-    var p = Math.min(1, Math.max(0, -rect.top / (total || 1)));
-
-    swayX += (tSwayX - swayX) * 0.05;
-    swayY += (tSwayY - swayY) * 0.05;
-
-    var LEAD = 0.06;
-    var pp = Math.max(0, (p - LEAD) / (1 - LEAD));
-    var q = Math.min(N - 1, pp * (N - 1));   // أي معرض في البؤرة
-    for (var i = 0; i < N; i++) {
-      var d = q - i;                 // المسافة عن البؤرة
-      var ad = Math.abs(d);
-      var el = exs[i];
-      if (ad > 1.12) { el.style.opacity = '0'; continue; }
-      var e = Math.min(1, ad);
-      var x = d * 240 + swayY * 12 * (1 - e);
-      var y = -Math.abs(d) * 40 + Math.sin(p * 9 + i) * 3 + swayX * -9 * (1 - e);
-      var z = -smooth(e) * 720;
-      var rot = -d * 26;
-      el.style.transform = 'translate(-50%,-50%) translate3d(' + x.toFixed(1) + 'px,' +
-        y.toFixed(1) + 'px,' + z.toFixed(1) + 'px) rotateY(' + rot.toFixed(2) + 'deg)';
-      el.style.opacity = (1 - 0.96 * smooth(Math.min(1, ad * 1.5))).toFixed(3);
-      el.style.zIndex = String(100 - Math.round(ad * 10));
-    }
-
-    if (wallIn) wallIn.style.transform = 'translateX(' + (p * -14).toFixed(1) + '%)';
-    if (pool) pool.style.transform = 'translate3d(' + (swayY * 18).toFixed(1) + 'px,' +
-      (Math.sin(p * 4) * 14).toFixed(1) + 'px,0)';
-    if (grid) grid.style.transform = 'translateY(' + (p * 2400).toFixed(0) + 'px)';
-    if (railFill) railFill.style.width = (p * 100).toFixed(1) + '%';
-    if (cNow) {
-      var idx = Math.min(N - 1, Math.max(0, Math.round(q))) + 1;
-      if (idx !== lastIdx) { cNow.textContent = idx < 10 ? '0' + idx : String(idx); lastIdx = idx; }
-    }
-    if (p > 0.03) walkHint.classList.remove('show');
-    lastP = p;
-  }
-  requestAnimationFrame(walkTick);
-
-  window.addEventListener('pointermove', function (e) {
-    tSwayX = (e.clientX / window.innerWidth - 0.5) * 2;
-    tSwayY = (e.clientY / window.innerHeight - 0.5) * 2;
-  }, { passive: true });
-
-  window.addEventListener('deviceorientation', function (e) {
-    if (e.gamma == null || e.beta == null) return;
-    tSwayY = Math.max(-1, Math.min(1, e.gamma / 35));
-    tSwayX = Math.max(-1, Math.min(1, (e.beta - 45) / 45));
-  }, { passive: true });
+  window.__hallDone = function () {
+    var askEl = document.getElementById('ask');
+    if (askEl) askEl.classList.add('on');
+  };
 
   /* ───────────── السؤال ───────────── */
   var ask = document.getElementById('ask');
@@ -315,10 +254,8 @@
     if (answered) return;
     answered = true;
     flash();
-    setTimeout(function () {
-      document.getElementById('close').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-    }, 260);
-    setTimeout(function () { card.classList.add('in'); }, 1400);
+    setTimeout(function () { document.getElementById('close').classList.add('on'); }, 320);
+    setTimeout(function () { card.classList.add('in'); }, 1100);
   }
   yes.addEventListener('click', answer);
 
@@ -340,12 +277,6 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
   })();
 
-  var cio = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting) { card.classList.add('in'); cio.disconnect(); }
-    });
-  }, { threshold: 0.25 });
-  cio.observe(document.getElementById('close'));
 
   /* منع القفزة الأولى لو الصفحة اتفتحت في نصها */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
