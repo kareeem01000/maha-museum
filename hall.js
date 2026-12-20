@@ -401,6 +401,10 @@ function build() {
     endGlow.color.set(0xffcf8a); endGlow.intensity = 5;
     tubeMat.emissive.set(0xffe6c0);
     scene.fog.color.set(0x1b2334);
+    /* النيتش: كحلي أغمق درجة من الحيطة بدل البني */
+    flat(niche.material).color.set(0x232c3c);
+    niche.material.emissive.set(0x0b1018); niche.material.emissiveIntensity = 1;
+    niche.material.roughness = 0.85; niche.material.envMapIntensity = 0.35;
   }
 
   /* مسافة الوقوف قدام اللوحة */
@@ -499,6 +503,37 @@ function build() {
     scene.add(g);
     frames.push({ g, photo, z, x, side, nx, nz, tx: isEnd ? 1 : 0, tz: isEnd ? 0 : 1,
       focusD: isEnd ? Math.min(END_FOCUS_D, standBack(w, h)) : standBack(w, h), w, h, y, halo });
+  }
+
+  /* ── انعكاس النور والبراويز على أرضية الحجر (الوضع الليلي فقط) ── */
+  if (P === 'b') {
+    const streakTex = cTex(64, 256, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, 'rgba(255,214,150,0)');
+      gr.addColorStop(0.45, 'rgba(255,206,140,0.6)');
+      gr.addColorStop(1, 'rgba(255,190,120,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      const gx = g.createLinearGradient(0, 0, w, 0);
+      gx.addColorStop(0, 'rgba(0,0,0,0)');
+      gx.addColorStop(0.5, 'rgba(0,0,0,1)');
+      gx.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalCompositeOperation = 'destination-in';
+      g.fillStyle = gx; g.fillRect(0, 0, w, h);
+    });
+    const streak = (x, z, wdt, len, op, tint) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(wdt, len),
+        new THREE.MeshBasicMaterial({ map: streakTex, color: tint || 0xffd9a0, transparent: true,
+          blending: THREE.AdditiveBlending, depthWrite: false, opacity: op }));
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(x, 0.004, z);
+      scene.add(m);
+    };
+    for (let z = Z_START - 1.0; z > Z_END_WALL + 2.0; z -= 4.8) streak(0, z + 1.5, 0.44, 4.6, 0.34);
+    for (let i = 0; i < N; i++) {
+      const f = frames[i];
+      if (f.tx) continue;
+      streak(f.side * (X_WALL - 0.6), f.z + 0.9, 0.56, 2.9, 0.17, 0xd9b06a);
+    }
   }
 }
 

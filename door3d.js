@@ -6,7 +6,7 @@ if (canvas && entry) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  renderer.toneMappingExposure = 1.08;
   if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
@@ -174,9 +174,9 @@ if (canvas && entry) {
   /* النور */
   const hemi = new THREE.HemisphereLight(0xffe0bb, 0x120d09, 0.38);
   scene.add(hemi);
-  const key = new THREE.SpotLight(0xffe2bb, 34, 11, 0.95, 1, 1.25);
-  key.position.set(0.1, 3.05, 2.6);
-  key.target.position.set(0, 0.9, 0);
+  const key = new THREE.SpotLight(0xffe2bb, 21, 11, 0.9, 1, 1.25);
+  key.position.set(0.1, 3.35, 3.0);
+  key.target.position.set(0, 0.75, 0);
   scene.add(key); scene.add(key.target);
   const inner = new THREE.PointLight(0xffcf92, 4.2, 2.6, 2);
   inner.position.set(0, 0.1, -0.16);
