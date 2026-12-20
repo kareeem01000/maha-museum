@@ -454,3 +454,6 @@ html,body{height:100%;overflow:hidden}
 .walk::after{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
   background:radial-gradient(120% 78% at 50% 46%,rgba(0,0,0,0) 42%,rgba(0,0,0,.45) 78%,rgba(0,0,0,.72) 100%)}
 .labels,.counter,.rail,.walk-hint{z-index:3}
+
+/* لا تسمحي للطبقات المخفية بابتلاع اللمس */
+.ask:not(.on),.ask:not(.on) *,.close:not(.on),.close:not(.on) *{pointer-events:none!important}
