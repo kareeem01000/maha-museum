@@ -39,7 +39,7 @@ const D = [
 ];
 
 const N = D.length;
-const HALL_W = 4.0;          // عرض القاعة
+const HALL_W = 3.7;          // عرض القاعة
 const X_WALL = HALL_W / 2;
 const WALL_H = 3.8;
 const SPACING = 3.2;         // المسافة بين لوحة والتالية على نفس الحيطة (ضعف المسافة الفعلية)
@@ -243,12 +243,12 @@ function build() {
     const z = -(k * SPACING + (i % 2 === 1 ? SPACING * 0.5 : 0));
     const ar = d.verse ? 0.78 : d.w / d.h;
 
-    let h = 1.46, w = h * ar;
-    if (ar >= 1) { w = 1.86; h = w / ar; }
-    if (ar < 0.55) { h = 1.78; w = h * ar; }
+    let h = 1.62, w = h * ar;
+    if (ar >= 1) { w = 2.02; h = w / ar; }
+    if (ar < 0.55) { h = 1.95; w = h * ar; }
     if (ar > 1.9) { w = 1.92; h = w / ar; }
 
-    const y = 1.66 + ((i % 3) - 1) * 0.05;
+    const y = 1.70 + ((i % 3) - 1) * 0.05;
     const g = new THREE.Group();
     g.position.set(side * X_WALL, y, z);
     g.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
@@ -276,9 +276,9 @@ function build() {
 
     /* هالة نور على الحيطة */
     const halo = new THREE.Sprite(glowMat.clone());
-    halo.scale.set(Math.max(2.5, w * 2.1), Math.max(2.2, h * 1.7), 1);
+    halo.scale.set(Math.max(2.9, w * 2.6), Math.max(2.6, h * 2.1), 1);
     halo.position.z = -0.05;
-    halo.material.opacity = 0.34;
+    halo.material.opacity = 0.5;
     g.add(halo);
 
     scene.add(g);
@@ -361,7 +361,7 @@ function update(dt) {
     if (d < 11) want(i);
     else if (d > 24) drop(i);
     const hh = frames[i].halo;
-    hh.material.opacity = d < 16 ? 0.34 : 0.12;
+    hh.material.opacity = d < 16 ? 0.5 : 0.16;
   }
 
   /* العداد */
