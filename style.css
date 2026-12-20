@@ -254,7 +254,7 @@ body.ready .door-stage{animation:riseIn 1.15s .2s var(--ease) both}
 .ex .mat{position:relative;overflow:hidden}
 .ex .mat .fill{
   position:absolute;inset:11px 11px 8px;background-size:cover;background-position:center;
-  filter:blur(16px) brightness(.5) saturate(1.05);transform:scale(1.12);pointer-events:none;
+  filter:blur(20px) brightness(.32) saturate(.9);transform:scale(1.12);pointer-events:none;
 }
 .ex img{
   position:relative;display:block;width:100%;height:auto;border-radius:1px;
