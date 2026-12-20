@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>متحفنا — من كريم لمها</title>
+<meta name="theme-color" content="#07070b">
+<meta name="description" content="متحف صغير جواه حكايتنا">
+<meta property="og:title" content="متحفنا">
+<meta property="og:description" content="حاجة صغيرة عملتها ليكي">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="fonts/Amiri-700-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/Cairo-200900-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2307070b'/><path d='M16 24C9 19 6 16 6 12.6 6 10 8 8 10.4 8c2 0 3.7 1.2 5.6 3.4C17.9 9.2 19.6 8 21.6 8 24 8 26 10 26 12.6 26 16 23 19 16 24z' fill='%23d8b26a'/></svg>">
+</head>
+<body>
+
+<div class="veil" id="veil"></div>
+<canvas id="dust" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<button class="sound" id="sound" aria-label="الصوت" aria-pressed="false">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h3l4-3.5v13L7 15H4z"/><path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="w2" d="M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+</button>
+
+<!-- ═══════════ الباب ═══════════ -->
+<section class="entry" id="entry">
+  <div class="entry-top">
+    <p class="eyebrow">متحف صغير على قد قلبي</p>
+    <h1 class="title">متحفنا</h1>
+    <div class="orn-line"><i></i></div>
+    <p class="from">من كريم لمها</p>
+  </div>
+
+  <div class="door-stage">
+    <div class="doorway" id="doorway">
+      <div class="doorway-light"></div>
+      <div class="door" id="door">
+        <div class="door-face">
+          <span class="panel panel-a"></span>
+          <span class="panel panel-b"></span>
+          <span class="panel panel-c"></span>
+          <span class="knob"><i></i></span>
+        </div>
+        <div class="door-light"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="tap-hint" id="tapHint">دوسي على الباب</p>
+</section>
+
+<!-- ═══════════ الممر ═══════════ -->
+<section class="walk" id="walk">
+  <div class="stage" id="stage">
+    <div class="wall" id="wall" aria-hidden="true"><div class="wall-in" id="wallIn"></div></div>
+    <div class="pool" id="pool" aria-hidden="true"></div>
+    <div class="floor" aria-hidden="true"><div class="grid" id="grid"></div></div>
+
+    <div class="gallery" id="gallery">
+
+      <figure class="ex" data-i="0">
+        <div class="mat"><img src="hero.jpg" alt=""></div>
+        <figcaption><b>ضحكتك</b><span>الضحكة دي بحبها اكتر من اي حاجة</span></figcaption>
+      </figure>
+
+      <figure class="ex" data-i="1">
+        <div class="mat verse-mat"><p class="verse">اول مرة شوفتك<br>حسيت ان الدنيا اتظبطت</p></div>
+        <figcaption><b>البداية</b></figcaption>
+      </figure>
+
+      <figure class="ex" data-i="2">
+        <div class="mat"><img src="p3.jpg" alt=""></div>
+        <figcaption><b>وانتي بتضحكي</b><span>اليوم كله بيبقى حلو</span></figcaption>
+      </figure>
+
+      <figure class="ex" data-i="3">
+        <div class="mat verse-mat"><p class="verse">كل يوم بصحى<br>بختارك من جديد</p></div>
+        <figcaption><b>كل يوم</b></figcaption>
+      </figure>
+
+      <figure class="ex" data-i="4">
+        <div class="mat"><img src="p2.jpg" alt=""></div>
+        <figcaption><b>عينيك</b><span>فيهم حاجة بتخليني مطمن</span></figcaption>
+      </figure>
+
+      <figure class="ex date" data-i="5">
+        <div class="mat verse-mat"><p class="verse big">13 مارس<br>2027</p></div>
+        <figcaption><b>اليوم اللي هبقى فيه ليكي</b></figcaption>
+      </figure>
+
+    </div>
+    <div class="counter" id="counter" aria-hidden="true"><b id="cNow">01</b><span>/ 06</span></div>
+    <div class="rail" aria-hidden="true"><i id="railFill"></i></div>
+  </div>
+  <div class="walk-hint" id="walkHint"><span>اسحبي لفوق</span></div>
+</section>
+
+<!-- ═══════════ السؤال ═══════════ -->
+<section class="ask" id="ask">
+  <div class="ask-inner">
+    <p class="eyebrow">آخر قاعة في المتحف</p>
+    <h2 class="ask-name">مها</h2>
+    <p class="ask-q">هتفضلي تمشي معايا باقي الطريق؟</p>
+    <div class="btns" id="btns">
+      <button class="yes" id="yes">أيوه</button>
+      <button class="no" id="no">لأ</button>
+    </div>
+    <p class="tease" id="tease"></p>
+  </div>
+</section>
+
+<!-- ═══════════ الختام ═══════════ -->
+<section class="close" id="close">
+  <div class="close-photo">
+    <img src="hero.jpg" alt="">
+    <div class="scrim"></div>
+  </div>
+  <div class="card" id="card">
+    <p class="card-eyebrow">وباقي الحكاية</p>
+    <h2 class="card-name">مها</h2>
+    <div class="rule"></div>
+    <p class="card-date">13 مارس 2027</p>
+    <p class="card-count" id="count"></p>
+    <p class="card-line">باقي الطريق كله معاكي</p>
+    <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5.6 16.4 2 12.9 2 9.2 2 6.3 4.3 4 7.1 4c1.9 0 3.6 1.1 4.9 3.1C13.3 5.1 15 4 16.9 4 19.7 4 22 6.3 22 9.2c0 3.7-3.6 7.2-10 11.8z"/></svg>
+  </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
