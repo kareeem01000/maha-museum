@@ -400,8 +400,7 @@ function labPoint(i) {
   const w = renderer.domElement.clientWidth, h = renderer.domElement.clientHeight;
   const sx = (v.x * 0.5 + 0.5) * w;
   const sy = (-v.y * 0.5 + 0.5) * h;
-  const half = Math.min(w * 0.32, 120) + 4;
-  if (sx < half || sx > w - half || sy < 84 || sy > h - 58) return null;
+  if (sx < 22 || sx > w - 22 || sy < 84 || sy > h - 58) return null;
   return { sx: sx, sy: sy, d: Math.abs(f.z - camPos.z) };
 }
 
@@ -431,7 +430,10 @@ function updateLabel(focus) {
     if (sp) { sp.textContent = D[idx].sub || ''; sp.style.display = D[idx].sub ? 'block' : 'none'; }
     labIdx = idx;
   }
-  lab.style.transform = 'translate(-50%,0) translate(' + pt.sx.toFixed(1) + 'px,' + pt.sy.toFixed(1) + 'px)';
+  const ww = renderer.domElement.clientWidth;
+  const half = Math.min(ww * 0.32, 120) + 4;
+  const cx = clamp(pt.sx, half, ww - half);
+  lab.style.transform = 'translate(-50%,0) translate(' + cx.toFixed(1) + 'px,' + pt.sy.toFixed(1) + 'px)';
   lab.style.opacity = clamp((9.6 - pt.d) / 2.4, 0, 1).toFixed(2);
 }
 
