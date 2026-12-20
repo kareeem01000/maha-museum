@@ -445,7 +445,9 @@ function update(dt) {
   for (let i = 0; i < N - 1; i++) {
     const fr = frames[i];
     const r = frameRect(i);
-    fr.g.visible = !(r.front && r.visFrac < 0.34 && r.dist < 9);
+    const hide = r.front && r.dist < 9 && r.visFrac < (fr.culled ? 0.46 : 0.34);
+    fr.culled = hide;
+    fr.g.visible = !hide;
   }
 
   /* إخفاء الشرائط القريبة جدًا حتى لا تقطع الكادر */
