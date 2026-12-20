@@ -416,7 +416,7 @@ function updateLabel(focus) {
     const cand = [];
     for (let i = 0; i < N; i++) {
       const dz = camPos.z - frames[i].z;
-      if (dz > 0.8 && dz < 7.4) cand.push([dz, i]);
+      if (dz > 0.8 && dz < 9.6) cand.push([dz, i]);
     }
     cand.sort(function (a, b) { return a[0] - b[0]; });
     for (let k = 0; k < cand.length; k++) {
@@ -432,7 +432,7 @@ function updateLabel(focus) {
     labIdx = idx;
   }
   lab.style.transform = 'translate(-50%,0) translate(' + pt.sx.toFixed(1) + 'px,' + pt.sy.toFixed(1) + 'px)';
-  lab.style.opacity = clamp(1 - (pt.d - 3.6) / 3.6, 0, 1).toFixed(2);
+  lab.style.opacity = clamp((9.6 - pt.d) / 2.4, 0, 1).toFixed(2);
 }
 
 function finish() {
