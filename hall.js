@@ -292,8 +292,8 @@ function build() {
   const vAspect = (window.innerWidth || 360) / (window.innerHeight || 780);
   const tanV = Math.tan((76 * Math.PI / 180) / 2);
   function standBack(w, h) {
-    const byW = (w + 0.11) / (0.86 * 2 * tanV * vAspect);
-    const byH = (h + 0.11) / (0.86 * 2 * tanV);
+    const byW = (w + 0.11) / (0.72 * 2 * tanV * vAspect);
+    const byH = (h + 0.11) / (0.72 * 2 * tanV);
     return clamp(Math.max(byW, byH), 1.25, 3.6);
   }
 
